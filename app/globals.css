@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0a0f;
+  --foreground: #f5f0e8;
 }
 
 @theme inline {
@@ -12,15 +12,126 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ── Input placeholder styling ───────────────────────────────────── */
+input::placeholder {
+  color: rgba(154, 140, 126, 0.45);
+  font-style: italic;
+}
+
+/* ── Cherry blossom petals drifting down ─────────────────────────── */
+@keyframes fall {
+  0% {
+    transform: translateY(-24px) translateX(0px) rotate(0deg);
+    opacity: 0.85;
+  }
+  20% {
+    transform: translateY(20vh) translateX(14px) rotate(36deg);
+    opacity: 0.75;
+  }
+  40% {
+    transform: translateY(40vh) translateX(-10px) rotate(72deg);
+    opacity: 0.65;
+  }
+  60% {
+    transform: translateY(60vh) translateX(18px) rotate(108deg);
+    opacity: 0.45;
+  }
+  80% {
+    transform: translateY(80vh) translateX(-6px) rotate(144deg);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateY(112vh) translateX(8px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+/* ── New rule sliding in ─────────────────────────────────────────── */
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(44px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── Pulsing red glow for the current failing rule ───────────────── */
+@keyframes pulse-red {
+  0%, 100% {
+    box-shadow: 0 0 8px 2px rgba(220, 38, 38, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 26px 8px rgba(220, 38, 38, 0.72);
+  }
+}
+
+.animate-fall {
+  animation: fall linear infinite;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pulse-red {
+  animation: pulse-red 1.8s ease-in-out infinite;
+}
+
+/* ── Shimmer sweep for progress bar fill ─────────────────────────── */
+@keyframes shimmer-sweep {
+  0%   { transform: translateX(-150%); }
+  100% { transform: translateX(400%); }
+}
+
+.animate-shimmer {
+  animation: shimmer-sweep 2.2s ease-in-out infinite;
+}
+
+/* ── Gentle float for empty-state icon ───────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(-1deg); }
+  50%       { transform: translateY(-10px) rotate(1deg); }
+}
+
+.animate-float {
+  animation: float 3.8s ease-in-out infinite;
+}
+
+/* ── Fade-in-up for conquered rule rows ──────────────────────────── */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.35s ease-out forwards;
+}
+
+.rules-scroll {
+  scroll-behavior: smooth;
+}
+
+/* ── Scrollbar styling for conquered rules list ──────────────────── */
+.rules-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.rules-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 4px;
+}
+.rules-scroll::-webkit-scrollbar-thumb {
+  background: rgba(20, 83, 45, 0.4);
+  border-radius: 4px;
+}
+.rules-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 83, 45, 0.65);
 }
