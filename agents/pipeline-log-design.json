@@ -1,0 +1,242 @@
+{
+  "rules": [
+    {
+      "id": 1,
+      "text": "Password must be at least 4 characters long",
+      "check": "p.length >= 4"
+    },
+    {
+      "id": 2,
+      "text": "Password must contain at least one lowercase letter",
+      "check": "/[a-z]/.test(p)"
+    },
+    {
+      "id": 3,
+      "text": "Password must contain at least one uppercase letter",
+      "check": "/[A-Z]/.test(p)"
+    },
+    {
+      "id": 4,
+      "text": "Password must contain at least one digit (0–9)",
+      "check": "/\\d/.test(p)"
+    },
+    {
+      "id": 5,
+      "text": "Password must contain at least one vowel (a, e, i, o, u — any case)",
+      "check": "/[aeiouAEIOU]/.test(p)"
+    },
+    {
+      "id": 6,
+      "text": "Password must contain at least one consonant (any letter that is not a vowel)",
+      "check": "/[bcdfghjklmnpqrstvwxyz]/i.test(p)"
+    },
+    {
+      "id": 7,
+      "text": "Password must contain at least one special character: ! @ # $ % ^ & *",
+      "check": "/[!@#$%^&*]/.test(p)"
+    },
+    {
+      "id": 8,
+      "text": "The first character must be an uppercase letter",
+      "check": "/^[A-Z]/.test(p)"
+    },
+    {
+      "id": 9,
+      "text": "The last character must be '!' or a digit",
+      "check": "/[!0-9]$/.test(p)"
+    },
+    {
+      "id": 10,
+      "text": "No two identical characters may appear consecutively (e.g. 'aa' or '11' are forbidden)",
+      "check": "!/(.)\\1/.test(p)"
+    },
+    {
+      "id": 11,
+      "text": "Password must contain at least one Roman numeral character: I, V, X, L, C, D, or M",
+      "check": "/[IVXLCDM]/.test(p)"
+    },
+    {
+      "id": 12,
+      "text": "Password must contain a prime number as a substring (2, 3, 5, 7, 11, or 13)",
+      "check": "/2|3|5|7|11|13/.test(p)"
+    },
+    {
+      "id": 13,
+      "text": "Password must contain the 3-letter abbreviation of the current month (e.g. Mar for March)",
+      "check": "p.includes(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][new Date().getMonth()])"
+    },
+    {
+      "id": 14,
+      "text": "Password must contain the 3-letter abbreviation of today's day of the week (e.g. Fri for Friday)",
+      "check": "p.includes(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()])"
+    },
+    {
+      "id": 15,
+      "text": "Password must contain exactly 2 uppercase letters — no more, no fewer",
+      "check": "p.split('').filter(c => /[A-Z]/.test(c)).length === 2"
+    },
+    {
+      "id": 16,
+      "text": "The letter 'r' (lowercase) must appear at least twice in the password",
+      "check": "p.split('').filter(c => c === 'r').length >= 2"
+    },
+    {
+      "id": 17,
+      "text": "The sum of all digits in the password must equal exactly 2",
+      "check": "p.split('').filter(c => /\\d/.test(c)).reduce((s,c) => s + parseInt(c), 0) === 2"
+    },
+    {
+      "id": 18,
+      "text": "Password must be exactly 8 characters long",
+      "check": "p.length === 8"
+    }
+  ],
+  "iterations": [
+    {
+      "iteration": 1,
+      "developer": {
+        "status": "done",
+        "summary": "Created components/PasswordGame.tsx with all 18 exact rules and correct progressive-reveal logic, and app/page.tsx already imports and renders it.",
+        "files_changed": [
+          "components/PasswordGame.tsx",
+          "app/page.tsx"
+        ]
+      },
+      "designer": {
+        "status": "done",
+        "summary": "Restyled PasswordGame with a dark #0a0a0f feudal Japan aesthetic featuring animated cherry blossom petals, bamboo stalks, gold title, crimson Strike button, a pulsing red 'Current Challenge' card pinned at the top, and muted strikethrough 'Completed' rules below — all logic and state management untouched.",
+        "files_changed": [
+          "components/PasswordGame.tsx",
+          "app/globals.css"
+        ]
+      },
+      "reviewer": {
+        "status": "needs_changes",
+        "summary": "Six of seven criteria score ≥ 4, but criterion 5 (UX layout) scores 2 because the scenario trace reveals that silently-skipped passing rules (1–3) are never added to shownRuleIds or passedRuleIds and therefore never appear in the Completed section. The failing rule is correctly shown red at the top, but the three green rules the user already satisfied are invisible, contradicting the stated expected layout.",
+        "comments": [
+          "Criterion 5 fail — silent-skip discards passing rules entirely. In handleSubmit's first-submit branch, rules that come before the first failing rule and already pass should be collected and added to both shownRuleIds and passedRuleIds so they render green in the Completed section. Fix: before calling the three setters, build skippedPassed = RULES that have id < firstFailing.id AND results.get(r.id) === true, then initialise shownRuleIds as new Set([firstFailing.id, ...skippedPassed.map(r=>r.id)]) and passedRuleIds as new Set(skippedPassed.map(r=>r.id)). Apply the same treatment in the subsequent-submit branch: any unshown rule whose id is less than nextFailing.id and whose result is true should be added to both newShown and newPassed before the state setters are called."
+        ]
+      }
+    },
+    {
+      "iteration": 2,
+      "developer": {
+        "status": "done",
+        "summary": "Fixed the silent-skip bug in both the first-submit and subsequent-submit branches of handleSubmit so that rules preceding the first/next failing rule that already pass are collected into skippedPassed and added to both shownRuleIds and passedRuleIds, causing them to render green in the Completed section instead of being discarded.",
+        "files_changed": [
+          "components/PasswordGame.tsx"
+        ]
+      },
+      "designer": {
+        "status": "done",
+        "summary": "Confirmed that both submit branches already correctly collect skipped-but-passing rules (skippedPassed) and include them in shownRuleIds and passedRuleIds so they render green in the Completed section; no code changes were required.",
+        "files_changed": [
+          "components/PasswordGame.tsx"
+        ]
+      },
+      "reviewer": {
+        "status": "done",
+        "summary": "**Scenario Trace — Password: `\"Abcd\"` (passes rules 1–3, fails rule 4)**\n\n**`handleSubmit()` execution:**\n- `results`: `{1→true, 2→true, 3→true, 4→false, …}`\n- Not all 18 pass → no success\n- `shownRul"
+      }
+    },
+    {
+      "iteration": 3,
+      "developer": {
+        "status": "done",
+        "summary": "{\"status\":\"done\",\"summary\":\"Fixed three bugs: corrected the misnumbered comment (5→2), fixed stillFailing to exclude permanently-green rules (preventing a rule from appearing simultaneously in both th"
+      },
+      "designer": {
+        "status": "done",
+        "summary": "Upgraded the visual design with a rich radial gradient background, gradient text on the title, backdrop-blur glass-card styling for the input panel, a thicker and glowing progress bar, a bold left-border accent on the challenge card with an icon glow, improved contrast on completed-rules text, and refined button/input hover/focus states with subtle lift and shadow transitions throughout both the game and success screens.",
+        "files_changed": [
+          "components/PasswordGame.tsx"
+        ]
+      },
+      "reviewer": {
+        "status": "done",
+        "summary": "**Tracing the scenario mentally before scoring:**\n\nPassword = `\"Abcd\"` (length 4 ✅, has lowercase ✅, has uppercase ✅, no digit ❌)\n\n`shownRuleIds` starts empty → enters the **first-submit branch** (lin"
+      }
+    },
+    {
+      "iteration": 4,
+      "developer": {
+        "status": "done",
+        "summary": "Fixed Rule 12's regex alternation order (longer patterns first: `/13|11|2|3|5|7/`) to ensure multi-digit primes match before single-digit ones, and explicitly initialized `newCurrentFailing` to `null` to satisfy strict TypeScript definite-assignment requirements.",
+        "files_changed": [
+          "components/PasswordGame.tsx"
+        ]
+      },
+      "designer": {
+        "status": "done",
+        "summary": "Polished the visual design with a standalone glowing sword icon in the title, a decorative ✦ divider rule, amber top-accent border on the input card, a live character counter in the label row, a taller shimmer-highlighted progress bar with a percentage badge, icon-adorned pill-style section dividers with gradient lines, a RULE #N badge and 'Failing' label inside the challenge card, rule number badges (#N) on each completed rule with brighter text, an enriched empty state with a faint ⛩️ icon and trial count, and a richer success screen with a 'Victory' banner, 'Your Master Password' float-label, character count line, and flex-gap button layouts throughout.",
+        "files_changed": [
+          "components/PasswordGame.tsx"
+        ]
+      },
+      "reviewer": {
+        "status": "done",
+        "summary": "**Tracing the scenario step by step:**\n\nPassword = `\"Abcd\"` (len=4 ✓, lowercase ✓, uppercase ✓, no digit ✗)\n\n**`handleSubmit()` called, initial state: `shownRuleIds=∅`, `passedRuleIds=∅`**\n\n1. All 18 "
+      }
+    },
+    {
+      "iteration": 5,
+      "developer": {
+        "status": "done",
+        "summary": "Fixed a bug where a previously-shown failing rule could become invisible in the UI (neither highlighted red nor shown as conquered/green) by gating new-challenge reveal behind the current challenge being conquered first."
+      },
+      "designer": {
+        "status": "done",
+        "summary": "Polished spacing, typography hierarchy, card borders, and color consistency throughout — including fixing the success screen's password display to use the amber/gold theme instead of red, adding a subtle progress card container, improving min font sizes for readability, and refining hover/focus interactions.",
+        "files_changed": [
+          "components/PasswordGame.tsx"
+        ]
+      },
+      "reviewer": {
+        "status": "done",
+        "summary": "**Scenario trace:**\n\nPassword `\"Abcd\"` (length=4 ✅, lowercase ✅, uppercase ✅, no digit ❌) submitted with empty state:\n\n- `shownRuleIds.size === 0` → first branch\n- `firstFailing` = rule 4 (first rule "
+      }
+    },
+    {
+      "iteration": 6,
+      "developer": {
+        "status": "done",
+        "summary": "I read the file carefully, but your message appears to have been cut off — the list of specific issues to fix wasn't included after the colon.\n\nCould you please share the specific issues you'd like me"
+      },
+      "designer": {
+        "status": "done",
+        "summary": "Enhanced visual polish across the entire component: added radial glow halos behind sword icons, upgraded bamboo stalks to gradient fades, sharpened card borders and layered shadows, added an animated shimmer sweep to the progress bar fill, added a large watermark rule-number to the challenge card, wired a float animation onto the empty-state shrine icon with flanking divider lines, introduced a scrollable container with a custom scrollbar for long conquered-rule lists, added staggered fade-in-up animations for conquered rows, and unified button styles with inner highlights and text-shadows throughout both game and success screens.",
+        "files_changed": [
+          "components/PasswordGame.tsx"
+        ]
+      },
+      "reviewer": {}
+    },
+    {
+      "iteration": 7,
+      "developer": {
+        "status": "done",
+        "summary": "Fixed rules 13 and 14 so their displayed hint text dynamically shows the actual current month and day abbreviations (computed from `new Date()`) rather than the hardcoded static examples 'Mar' and 'Fri'; also extracted shared `MONTH_ABBRS` and `DAY_ABBRS` constants to eliminate the duplicate inline arrays in the check functions.",
+        "files_changed": [
+          "components/PasswordGame.tsx"
+        ]
+      },
+      "designer": {
+        "status": "done",
+        "summary": "Polished the visual design by converting the progress percentage badge from red to amber/gold, adding a resting depth shadow to the input field, improving conquered-rule item contrast and text readability, widening the content column to 560px, adding smoother scroll and placeholder styling, and making minor spacing and color improvements throughout.",
+        "files_changed": [
+          "components/PasswordGame.tsx"
+        ]
+      },
+      "reviewer": {
+        "status": "approved",
+        "summary": "All 7 criteria score ≥ 4. Scenario trace confirmed: on first submit with rules 1–3 passing and rule 4 failing, the branch at line 240 fires — firstFailing resolves to rule 4, rules 1–3 are collected as skippedPassed and immediately added to both shownRuleIds and passedRuleIds, and currentFailingId is set to 4. The render then places the red 'Current Challenge' block (rule 4) above the green 'Conquered' list (rules 1–3), exactly as specified.",
+        "comments": []
+      },
+      "tester": {
+        "status": "done",
+        "summary": "8/8 tests passed",
+        "comments": []
+      }
+    }
+  ]
+}
